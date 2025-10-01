@@ -1,0 +1,41 @@
+<project name="grpc-min" default="run-server">
+  <property name="gen.dir" value="gen" />
+  <property name="classes.dir" value="classes" />
+  <property name="lib.dir" value="lib" />
+
+  <path id="cp">
+    <fileset dir="${lib.dir}" includes="*.jar" />
+    <pathelement path="${classes.dir}" />
+  </path>
+
+  <target name="clean">
+    <delete dir="${gen.dir}" />
+    <delete dir="${classes.dir}" />
+  </target>
+
+  <target name="gen">
+    <mkdir dir="${gen.dir}" />
+    <exec executable="./protoc">
+      <arg value="--java_out=${gen.dir}" />
+      <arg value="--grpc-java_out=${gen.dir}" />
+      <arg value="--plugin=protoc-gen-grpc-java=./protoc-gen-grpc-java-1.75.0-linux-x86_64.exe" />
+      <arg value="hello.proto" />
+    </exec>
+  </target>
+
+  <target name="compile" depends="gen">
+    <mkdir dir="${classes.dir}" />
+    <javac destdir="${classes.dir}" classpathref="cp">
+      <src path="${gen.dir}" />
+      <src path="." />
+    </javac>
+  </target>
+
+  <target name="run-server" depends="compile">
+    <java classname="HelloServer" classpathref="cp" fork="true"/>
+  </target>
+
+  <target name="run-client" depends="compile">
+    <java classname="HelloClient" classpathref="cp" fork="true"/>
+  </target>
+</project>
